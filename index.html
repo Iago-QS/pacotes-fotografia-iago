@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iago Queiroz Fotografia</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1F374F" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --cyan: #41C4F4; --blue: #21558D; --navy: #1F374F; --bg: #F4F7FA;
+      --white: #FFFFFF; --muted: #5A6B7C; --wa: #25D366; --danger: #D93848;
+      --r-lg: 18px; --r-md: 12px; --shadow: 0 12px 30px rgba(31,55,79,.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Montserrat', sans-serif; color: var(--navy); background: var(--bg);
+      background-image: linear-gradient(142deg, rgba(65,196,244,.16) 0%, rgba(33,85,141,.08) 42%, transparent 42.3%);
+      min-height: 100vh; line-height: 1.45; padding-bottom: 36px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--blue)); color: var(--white);
+      padding: 16px 22px; box-shadow: 0 4px 20px rgba(31,55,79,.2); position: sticky; top: 0; z-index: 100;
+    }
+    .header-box, .wrap { max-width: 1060px; margin: 0 auto; }
+    .header-box { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand h1 { font-family: 'Oswald', sans-serif; font-size: 1.5rem; letter-spacing: 1.5px; text-transform: uppercase; }
+    .brand span { font-size: .75rem; letter-spacing: 3.5px; color: var(--cyan); font-weight: 700; text-transform: uppercase; }
+    .profile-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .profile-status { font-size: .78rem; font-weight: 600; color: #DCE5EE; }
+    .btn-prof {
+      background: rgba(255,255,255,.14); color: var(--white); border: 1.5px solid rgba(65,196,244,.65);
+      padding: 8px 13px; border-radius: 10px; font-family: inherit; font-weight: 700; font-size: .78rem;
+      cursor: pointer; transition: transform .2s ease, background .2s ease;
+    }
+    .btn-prof:hover { transform: scale(1.05); background: rgba(65,196,244,.25); }
+    .wrap { margin: 24px auto 0; padding: 0 18px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+    .card { background: var(--white); border-radius: var(--r-lg); padding: 24px; box-shadow: var(--shadow); border: 1px solid rgba(33,85,141,.1); }
+    h2 { font-family: 'Oswald', sans-serif; font-size: 1.45rem; color: var(--navy); text-transform: uppercase; margin-bottom: 14px; }
+    .tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; background: #EBF1F6; padding: 7px; border-radius: 14px; margin-bottom: 22px; }
+    @media (max-width: 540px) { .tabs { grid-template-columns: 1fr; } }
+    .tab-btn {
+      border: 2px solid transparent; background: var(--white); padding: 11px; border-radius: 10px;
+      font-family: inherit; font-weight: 700; font-size: .82rem; color: var(--muted); cursor: pointer;
+      transform: scale(.97); opacity: .86; transition: all .24s cubic-bezier(.22,1,.36,1);
+    }
+    .tab-btn.active { background: var(--navy); color: var(--white); border-color: var(--cyan); transform: scale(1.04); opacity: 1; }
+    .pkg-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 20px; }
+    @media (max-width: 480px) { .pkg-grid { grid-template-columns: 1fr; } }
+    .pkg-card {
+      border: 2px solid #DCE5EE; border-radius: var(--r-md); padding: 16px 10px; text-align: center;
+      cursor: pointer; background: var(--white); transform: scale(.96); opacity: .84; transition: all .24s cubic-bezier(.22,1,.36,1);
+    }
+    .pkg-card.selected {
+      border-color: var(--cyan); background: rgba(65,196,244,.12);
+      box-shadow: 0 10px 22px rgba(33,85,141,.18); transform: scale(1.05); opacity: 1;
+    }
+    .pkg-h { font-family: 'Oswald', sans-serif; font-size: 1.55rem; font-weight: 700; }
+    .pkg-p { font-size: 1.1rem; font-weight: 800; color: var(--blue); margin-top: 4px; }
+    .summary {
+      background: linear-gradient(135deg, var(--navy), var(--blue)); color: var(--white);
+      border-radius: var(--r-md); padding: 16px 20px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .summary-val { font-family: 'Oswald', sans-serif; font-size: 1.9rem; color: var(--cyan); font-weight: 700; }
+    .avulso-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 480px) { .avulso-grid { grid-template-columns: 1fr; } }
+    .avulso-box { border: 2px solid #DCE5EE; border-radius: var(--r-md); padding: 15px; background: #F9FCFF; }
+    .avulso-box strong { display: block; font-size: .95rem; margin-bottom: 4px; }
+    .avulso-box span { font-family: 'Oswald', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--blue); }
+    .actions { display: flex; flex-direction: column; gap: 12px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; padding: 14px 18px;
+      border-radius: var(--r-md); font-family: inherit; font-weight: 700; font-size: .92rem;
+      text-decoration: none; border: none; cursor: pointer; transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease;
+    }
+    .btn:hover { transform: scale(1.035); }
+    .btn-save { background: var(--navy); color: var(--white); }
+    .btn-wa { background: var(--wa); color: var(--white); }
+    .btn-pix { background: var(--white); color: var(--navy); border: 2px solid var(--navy); }
+    .btn-ban { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: var(--white); }
+    .clients-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .badge { font-size: .75rem; font-weight: 700; color: var(--blue); background: #EAF4FC; padding: 5px 10px; border-radius: 8px; }
+    .clients-list { display: flex; flex-direction: column; gap: 10px; }
+    .client-item {
+      border: 1.5px solid #DCE5EE; border-radius: var(--r-md); padding: 13px 15px; background: #FAFBFD;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .client-meta p { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+    .client-acts { display: flex; gap: 8px; }
+    .mini-btn { padding: 7px 12px; border-radius: 8px; font-size: .78rem; font-weight: 700; border: none; cursor: pointer; }
+    .mini-wa { background: var(--wa); color: var(--white); }
+    .mini-del { background: #FDECEF; color: var(--danger); }
+    .empty { text-align: center; padding: 22px 10px; color: var(--muted); font-size: .88rem; }
+    .hidden { display: none !important; }
+    .qr-card { text-align: center; }
+    .qr-box { background: var(--white); padding: 12px; border-radius: var(--r-md); display: inline-block; border: 2px solid var(--cyan); margin: 6px 0 10px; cursor: pointer; transition: transform .22s ease; }
+    .qr-box:hover { transform: scale(1.04); }
+    .qr-hint { font-size: .8rem; color: var(--blue); font-weight: 700; }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(31,55,79,.82); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 999;
+      opacity: 0; pointer-events: none; transition: opacity .22s ease;
+    }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+    .modal { background: var(--white); border-radius: var(--r-lg); padding: 24px 20px; max-width: 410px; width: 100%; position: relative; }
+    .modal.qr-m { max-width: 350px; text-align: center; }
+    .close-btn { position: absolute; top: 12px; right: 12px; background: #EBF1F6; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: 700; cursor: pointer; }
+    .field { margin-bottom: 12px; text-align: left; }
+    .field label { display: block; font-size: .78rem; font-weight: 700; margin-bottom: 4px; }
+    .field input { width: 100%; padding: 11px 13px; border: 2px solid #DCE5EE; border-radius: 10px; font-family: inherit; font-size: .9rem; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .feedback { font-size: .8rem; font-weight: 600; color: var(--blue); margin-bottom: 10px; min-height: 16px; }
+    .qr-m-box { margin: 12px auto; padding: 12px; border: 3px solid var(--cyan); border-radius: 14px; display: inline-block; }
+    footer { text-align: center; margin-top: 32px; color: var(--muted); font-size: .84rem; }
+    footer a { color: var(--blue); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-box">
+      <div class="brand">
+        <h1>Iago Queiroz</h1>
+        <span>Fotografia</span>
+      </div>
+      <div class="profile-bar">
+        <span class="profile-status" id="profileStatus">Modo local</span>
+        <button type="button" class="btn-prof" id="openAuthBtn" onclick="openModal('authModal')">Entrar no Perfil</button>
+        <button type="button" class="btn-prof hidden" id="logoutBtn" onclick="logoutProfile()">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabPacote" onclick="setTab('pacote')">Pacotes</button>
+        <button type="button" class="tab-btn" id="tabAvulso" onclick="setTab('avulso')">Fotos Avulsas</button>
+        <button type="button" class="tab-btn" id="tabClientes" onclick="setTab('clientes')">Salvos (<span id="savedCount">0</span>)</button>
+      </div>
+
+      <div id="pacoteSection">
+        <div class="pkg-grid">
+          <div class="pkg-card selected" data-hours="1h" data-price="260,00" data-title="Pacote - 1h" onclick="selectPkg(this)">
+            <div class="pkg-h">1h</div><div class="pkg-p">R$ 260,00</div>
+          </div>
+          <div class="pkg-card" data-hours="2h" data-price="360,00" data-title="Pacote - 2h" onclick="selectPkg(this)">
+            <div class="pkg-h">2h</div><div class="pkg-p">R$ 360,00</div>
+          </div>
+          <div class="pkg-card" data-hours="3h" data-price="460,00" data-title="Pacote - 3h" onclick="selectPkg(this)">
+            <div class="pkg-h">3h</div><div class="pkg-p">R$ 460,00</div>
+          </div>
+        </div>
+        <div class="summary">
+          <h3 id="selectedTitle">Pacote - 1h</h3>
+          <div class="summary-val" id="selectedPrice">R$ 260,00</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-save" onclick="openModal('clientModal')">Salvar Cliente</button>
+          <a href="https://iagoqfotografiadeaniversario.mypixieset.com/" target="_blank" rel="noopener noreferrer" class="btn btn-pix">Pixieset</a>
+        </div>
+      </div>
+
+      <div id="avulsoSection" class="hidden">
+        <div class="avulso-grid">
+          <div class="avulso-box"><strong>Foto unitario</strong><span>R$ 15,00</span></div>
+          <div class="avulso-box"><strong>Pacote facial</strong><span>R$ 95,00</span></div>
+        </div>
+        <div class="actions">
+          <a href="https://banlek.com/iagoqueiroz_fotografia" target="_blank" rel="noopener noreferrer" class="btn btn-ban">Banlek</a>
+          <a href="https://iagoqfotografiadeaniversario.mypixieset.com/" target="_blank" rel="noopener noreferrer" class="btn btn-pix">Pixieset</a>
+        </div>
+      </div>
+
+      <div id="clientesSection" class="hidden">
+        <div class="clients-top">
+          <h2>Clientes Salvos</h2>
+          <span class="badge" id="syncBadge">Armazenamento local</span>
+        </div>
+        <div id="clientsList" class="clients-list"></div>
+      </div>
+    </section>
+
+    <aside class="card qr-card">
+      <h2>WhatsApp</h2>
+      <div class="qr-box" onclick="openModal('qrModal')" title="Ampliar QR Code"><div id="qrcodeSide"></div></div>
+      <p class="qr-hint">Ampliar QR Code</p>
+      <a href="https://wa.me/message/CE3W5SO2FSTNP1" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="margin-top:12px;">Meu WhatsApp</a>
+    </aside>
+  </main>
+
+  <footer><p><a href="https://instagram.com/iagoqueiroz_fotografia" target="_blank" rel="noopener noreferrer">@iagoqueiroz_fotografia</a></p></footer>
+
+  <div class="overlay" id="authModal" onclick="closeBackdrop(event,'authModal')">
+    <div class="modal">
+      <button type="button" class="close-btn" onclick="closeModal('authModal')">x</button>
+      <h2>Perfil na Nuvem</h2>
+      <form onsubmit="loginProfile(event)">
+        <div class="field"><label for="authEmail">E-mail</label><input type="email" id="authEmail" required placeholder="seuemail@exemplo.com" /></div>
+        <div class="field"><label for="authPass">Senha</label><input type="password" id="authPass" required minlength="6" placeholder="Digite sua senha" /></div>
+        <p class="feedback" id="authFeedback"></p>
+        <div class="actions">
+          <button type="submit" class="btn btn-save">Entrar e Sincronizar</button>
+          <button type="button" class="btn btn-ban" onclick="registerProfile()">Criar Conta com Este E-mail e Senha</button>
+          <button type="button" class="btn btn-pix" onclick="resetProfilePassword()">Esqueci Minha Senha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="clientModal" onclick="closeBackdrop(event,'clientModal')">
+    <div class="modal">
+      <button type="button" class="close-btn" onclick="closeModal('clientModal')">x</button>
+      <h2>Salvar Cliente</h2>
+      <form id="clientForm" onsubmit="saveClientData(event)">
+        <div class="field"><label for="cName">Nome do cliente</label><input type="text" id="cName" required placeholder="Nome completo" /></div>
+        <div class="row-2">
+          <div class="field"><label for="cBday">Aniversario</label><input type="date" id="cBday" required /></div>
+          <div class="field"><label for="cTime">Horario</label><input type="time" id="cTime" required /></div>
+        </div>
+        <div class="field"><label for="cContact">Contato (WhatsApp ou e-mail)</label><input type="text" id="cContact" required placeholder="(85) 99999-9999" /></div>
+        <div class="actions">
+          <button type="submit" class="btn btn-save">Salvar na Aba Clientes</button>
+          <button type="button" class="btn btn-wa" onclick="saveAndSendWhatsApp()">Salvar e Enviar no WhatsApp</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="qrModal" onclick="closeBackdrop(event,'qrModal')">
+    <div class="modal qr-m">
+      <button type="button" class="close-btn" onclick="closeModal('qrModal')">x</button>
+      <h2>WhatsApp</h2>
+      <div class="qr-m-box"><div id="qrcodeModal"></div></div>
+      <a href="https://wa.me/message/CE3W5SO2FSTNP1" target="_blank" rel="noopener noreferrer" class="btn btn-wa">Abrir WhatsApp</a>
+    </div>
+  </div>
+  <script>
+    const QR_URL = "https://wa.me/message/CE3W5SO2FSTNP1";
+    const MY_WA = "";
+    const STORAGE_KEY = "iq_clientes_salvos_v1";
+    const CLOUD_TABLE = "clientes";
+
+    // Preencha com os dados do seu projeto Supabase (Project Settings > API)
+    const SUPABASE_URL = "https://kagzyczbkxurzhhlyulx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Y9nJ66wLh3YCQDL4NWdRhg_PiaiYvC3";
+
+    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    let currentUser = null;
+    let clientsCache = [];
+    let currentPkg = { hours: "1h", price: "260,00", title: "Pacote - 1h" };
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      new QRCode(document.getElementById("qrcodeSide"), { text: QR_URL, width: 160, height: 160, colorDark: "#1F374F", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.H });
+      new QRCode(document.getElementById("qrcodeModal"), { text: QR_URL, width: 220, height: 220, colorDark: "#1F374F", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.H });
+      clientsCache = getLocalClients();
+      renderClients();
+      await initSession();
+    });
+
+    async function initSession() {
+      if (!sb) return updateProfileUI(null);
+      const { data } = await sb.auth.getSession();
+      currentUser = data?.session?.user || null;
+      updateProfileUI(currentUser);
+      if (currentUser) await pullCloud();
+      sb.auth.onAuthStateChange(async (_e, session) => {
+        currentUser = session?.user || null;
+        updateProfileUI(currentUser);
+        if (currentUser) await pullCloud();
+        else { clientsCache = getLocalClients(); renderClients(); }
+      });
+    }
+
+    function updateProfileUI(user) {
+      document.getElementById("profileStatus").textContent = user ? (user.email || "Conectado") : (sb ? "Modo local" : "Configure o Supabase");
+      document.getElementById("openAuthBtn").textContent = user ? "Perfil Ativo" : "Entrar no Perfil";
+      document.getElementById("logoutBtn").classList.toggle("hidden", !user);
+      document.getElementById("syncBadge").textContent = user ? "Sincronizado na nuvem" : "Armazenamento local";
+    }
+
+    async function loginProfile(e) {
+      e.preventDefault();
+      const fb = document.getElementById("authFeedback");
+      if (!sb) return (fb.textContent = "Preencha SUPABASE_URL e SUPABASE_ANON_KEY.");
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPass").value;
+      fb.textContent = "Entrando...";
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return (fb.textContent = error.message);
+      currentUser = data.user; updateProfileUI(currentUser); await pullCloud(); closeModal("authModal");
+    }
+
+    async function registerProfile() {
+      const fb = document.getElementById("authFeedback");
+      if (!sb) return (fb.textContent = "Preencha SUPABASE_URL e SUPABASE_ANON_KEY.");
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPass").value;
+      if (!email || password.length < 6) return (fb.textContent = "Informe e-mail e senha (min. 6 caracteres).");
+      fb.textContent = "Criando conta...";
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) return (fb.textContent = error.message);
+      if (data.session?.user) { currentUser = data.session.user; updateProfileUI(currentUser); await pullCloud(); closeModal("authModal"); }
+      else fb.textContent = "Conta criada. Verifique seu e-mail se necessario.";
+    }
+
+    async function resetProfilePassword() {
+      const fb = document.getElementById("authFeedback");
+      if (!sb) return (fb.textContent = "Preencha SUPABASE_URL e SUPABASE_ANON_KEY.");
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) return (fb.textContent = "Digite seu e-mail acima e clique novamente.");
+      fb.textContent = "Enviando link de recuperacao...";
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+      fb.textContent = error ? error.message : "E-mail enviado. Confira caixa de entrada e spam.";
+    }
+
+    async function logoutProfile() {
+      if (sb) await sb.auth.signOut();
+      currentUser = null; updateProfileUI(null);
+    }
+
+    async function pullCloud() {
+      if (!sb || !currentUser) return;
+      const { data, error } = await sb.from(CLOUD_TABLE).select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false });
+      if (error) return console.error(error.message);
+      clientsCache = (data || []).map(r => ({ id: r.id, name: r.name, birthday: r.birthday, time: r.time, contact: r.contact, packageTitle: r.package_title, packagePrice: r.package_price }));
+      saveLocal(clientsCache); renderClients();
+    }
+
+    function setTab(tab) {
+      ["pacote", "avulso", "clientes"].forEach(k => {
+        document.getElementById("tab" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === tab);
+        document.getElementById(k + "Section").classList.toggle("hidden", k !== tab);
+      });
+      if (tab === "clientes") { renderClients(); if (currentUser) pullCloud(); }
+    }
+
+    function selectPkg(el) {
+      document.querySelectorAll(".pkg-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      currentPkg = { hours: el.dataset.hours, price: el.dataset.price, title: el.dataset.title };
+      document.getElementById("selectedTitle").textContent = currentPkg.title;
+      document.getElementById("selectedPrice").textContent = "R$ " + currentPkg.price;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closeBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function getLocalClients() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; } }
+    function saveLocal(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); document.getElementById("savedCount").textContent = list.length; }
+    function fmtDate(d) { const p = (d || "").split("-"); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d; }
+    function esc(t) { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+
+    function collectClient() {
+      const name = document.getElementById("cName").value.trim(), birthday = document.getElementById("cBday").value, time = document.getElementById("cTime").value, contact = document.getElementById("cContact").value.trim();
+      if (!name || !birthday || !time || !contact) return alert("Preencha todos os campos."), null;
+      return { id: Date.now(), name, birthday, time, contact, packageTitle: currentPkg.title, packagePrice: currentPkg.price };
+    }
+
+    async function persistClient(client) {
+      clientsCache.unshift(client); saveLocal(clientsCache);
+      document.getElementById("clientForm").reset(); closeModal("clientModal"); renderClients();
+      if (sb && currentUser) {
+        const { error } = await sb.from(CLOUD_TABLE).insert({ id: client.id, user_id: currentUser.id, name: client.name, birthday: client.birthday, time: client.time, contact: client.contact, package_title: client.packageTitle, package_price: client.packagePrice });
+        if (error) console.error(error.message);
+      }
+    }
+
+    async function saveClientData(e) { e.preventDefault(); const c = collectClient(); if (c) { await persistClient(c); setTab("clientes"); } }
+
+    function buildMsg(c) {
+      return ["CLIENTE SALVO", `Nome: ${c.name}`, `Aniversario: ${fmtDate(c.birthday)}`, `Horario: ${c.time}`, `Contato: ${c.contact}`, `Pacote: ${c.packageTitle} (R$ ${c.packagePrice})`].join("\n");
+    }
+
+    function normPhone(raw) { const d = (raw || "").replace(/\D/g, ""); return d.length >= 10 && d.length <= 11 ? "55" + d : (d.length >= 12 ? d : ""); }
+
+    function sendWa(phone, msg) {
+      if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+      const p = phone || normPhone(MY_WA);
+      window.open(p ? `https://wa.me/${p}?text=${encodeURIComponent(msg)}` : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    }
+
+    async function saveAndSendWhatsApp() { const c = collectClient(); if (c) { await persistClient(c); sendWa(normPhone(MY_WA), buildMsg(c)); } }
+    function callWa(id) { const c = clientsCache.find(x => String(x.id) === String(id)); if (c) sendWa(normPhone(c.contact), buildMsg(c)); }
+
+    async function deleteClient(id) {
+      clientsCache = clientsCache.filter(x => String(x.id) !== String(id)); saveLocal(clientsCache); renderClients();
+      if (sb && currentUser) {
+        const { error } = await sb.from(CLOUD_TABLE).delete().eq("id", id).eq("user_id", currentUser.id);
+        if (error) console.error(error.message);
+      }
+    }
+
+    function renderClients() {
+      document.getElementById("savedCount").textContent = clientsCache.length;
+      const box = document.getElementById("clientsList");
+      if (!clientsCache.length) return (box.innerHTML = `<div class="empty">Nenhum cliente salvo ainda.</div>`);
+      box.innerHTML = clientsCache.map(c => `
+        <div class="client-item">
+          <div class="client-meta">
+            <strong>${esc(c.name)}</strong>
+            <p>Aniversario: ${fmtDate(c.birthday)} | Horario: ${esc(c.time)} | Contato: ${esc(c.contact)}</p>
+            <p>${esc(c.packageTitle)} - R$ ${esc(c.packagePrice)}</p>
+          </div>
+          <div class="client-acts">
+            <button type="button" class="mini-btn mini-wa" onclick="callWa('${c.id}')">Chamar</button>
+            <button type="button" class="mini-btn mini-del" onclick="deleteClient('${c.id}')">X</button>
+          </div>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
